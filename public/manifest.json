@@ -1,0 +1,47 @@
+{
+  "id": "paybridge-app",
+  "name": "PayBridge",
+  "short_name": "PayBridge",
+  "description": "Global Micro-services Marketplace",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#FF6321",
+  "icons": [
+    {
+      "src": "https://api.dicebear.com/7.x/initials/svg?seed=PB&backgroundColor=000000&fontFamily=Space+Grotesk&bold=true",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "https://api.dicebear.com/7.x/initials/svg?seed=PB&backgroundColor=000000&fontFamily=Space+Grotesk&bold=true",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "https://api.dicebear.com/7.x/initials/svg?seed=PB&backgroundColor=000000&fontFamily=Space+Grotesk&bold=true",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Search Services",
+      "url": "/search",
+      "icons": [{ "src": "https://api.dicebear.com/7.x/initials/svg?seed=Search&backgroundColor=000000", "sizes": "192x192" }]
+    },
+    {
+      "name": "Start Selling",
+      "url": "/sell",
+      "icons": [{ "src": "https://api.dicebear.com/7.x/initials/svg?seed=Sell&backgroundColor=000000", "sizes": "192x192" }]
+    }
+  ],
+  "prefer_related_applications": false,
+  "categories": ["business", "finance", "productivity"]
+}

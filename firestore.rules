@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'bingandadivanessa@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    /* --- Validation Helpers (Made less strict for debugging) --- */
+
+    function isValidProfile(data) {
+      return data.uid is string && 
+             data.displayName is string &&
+             data.email is string;
+    }
+
+    function isValidService(data) {
+      return data.sellerId is string &&
+             data.title is string &&
+             data.price is number;
+    }
+
+    function isValidOrder(data) {
+      return data.serviceId is string &&
+             data.sellerId is string &&
+             data.buyerId is string &&
+             data.amount is number;
+    }
+
+    /* --- Collection Rules --- */
+
+    match /profiles/{userId} {
+      allow read: if true;
+      allow create: if isOwner(userId) && isValidProfile(incoming());
+      allow update: if isOwner(userId) && isValidProfile(incoming()) && 
+                    !incoming().diff(existing()).affectedKeys().hasAny(['isAdmin', 'uid', 'createdAt']);
+      allow write: if isAdmin();
+    }
+
+    match /admins/{userId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidService(incoming()) && incoming().sellerId == request.auth.uid;
+      allow update: if isSignedIn() && (
+        isAdmin() || 
+        (incoming().sellerId == request.auth.uid && isValidService(incoming()) && incoming().sellerId == existing().sellerId)
+      );
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.sellerId == request.auth.uid);
+    }
+
+    match /orders/{orderId} {
+      allow read: if isSignedIn() && (
+        request.auth.uid == resource.data.buyerId || 
+        request.auth.uid == resource.data.sellerId || 
+        isAdmin()
+      );
+      allow create: if isSignedIn() && isValidOrder(incoming()) && incoming().buyerId == request.auth.uid;
+      allow update: if isSignedIn() && (
+        isAdmin() ||
+        (request.auth.uid == resource.data.sellerId && incoming().status == 'delivered' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt', 'deliveredAt'])) ||
+        (request.auth.uid == resource.data.buyerId && incoming().status == 'completed' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt', 'completedAt'])) ||
+        (request.auth.uid == resource.data.buyerId && incoming().status == 'cancelled' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+      );
+    }
+  }
+}

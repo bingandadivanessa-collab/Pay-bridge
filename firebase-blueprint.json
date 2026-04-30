@@ -1,0 +1,92 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores user account information and skills.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "telegram": { "type": "string" },
+        "discord": { "type": "string" },
+        "country": { "type": "string" },
+        "skills": { "type": "array", "items": { "type": "string" } },
+        "bio": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "isAdmin": { "type": "boolean" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["uid", "displayName", "email", "createdAt"]
+    },
+    "ServiceListing": {
+      "title": "Service Listing",
+      "description": "Micro-service offered by a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "sellerPhoto": { "type": "string" },
+        "sellerPhone": { "type": "string" },
+        "sellerTelegram": { "type": "string" },
+        "sellerDiscord": { "type": "string" },
+        "sellerEmail": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "category": { "type": "string" },
+        "deliveryTime": { "type": "string" },
+        "isFeatured": { "type": "boolean" },
+        "status": { "type": "string" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "number" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["sellerId", "title", "price", "category", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A service order transaction with escrow support.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "serviceId": { "type": "string" },
+        "serviceTitle": { "type": "string" },
+        "serviceCategory": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "buyerId": { "type": "string" },
+        "buyerName": { "type": "string" },
+        "amount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "commission": { "type": "number" },
+        "paymentMethod": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "paid", "in_progress", "delivered", "completed", "disputed", "cancelled"] },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" },
+        "deliveredAt": { "type": "number" },
+        "completedAt": { "type": "number" }
+      },
+      "required": ["serviceId", "sellerId", "buyerId", "amount", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{uid}": {
+      "schema": "UserProfile",
+      "description": "User profiles"
+    },
+    "/services/{serviceId}": {
+      "schema": "ServiceListing",
+      "description": "Available micro-services"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Service orders and escrow"
+    }
+  }
+}

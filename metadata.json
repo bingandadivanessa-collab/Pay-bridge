@@ -1,0 +1,6 @@
+{
+  "name": "PayBridge",
+  "description": "A global micro-services marketplace with Universal Bridge (WhatsApp, Telegram, Discord) and African payment systems support. Plans starting at $2.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
